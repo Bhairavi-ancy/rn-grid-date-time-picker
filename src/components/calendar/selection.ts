@@ -73,3 +73,34 @@ export const selectionOf = (
   if (joinsPrev) return { selected: true, role: 'end' };
   return { selected: true, role: null };
 };
+
+/** One stretch of the range band in a week, in cells from the week's start. */
+export interface BandRun {
+  from: number;
+  to: number;
+}
+
+/**
+ * Where a week's range band goes, given each cell's role (null for an empty
+ * cell). A start begins halfway into its cell, an end stops halfway; a run
+ * still open at the week's edge or before an empty cell runs to that edge.
+ * Drawn as one view per run, so no seam shows between neighbouring days.
+ */
+export const bandRuns = (roles: (RangeRole | undefined)[]): BandRun[] => {
+  const runs: BandRun[] = [];
+  let open: number | null = null;
+  roles.forEach((role, i) => {
+    const inBand = role === 'start' || role === 'middle' || role === 'end';
+    if (!inBand) return;
+    if (open === null || role === 'start')
+      open = role === 'start' ? i + 0.5 : i;
+    const nextRole = roles[i + 1];
+    const nextInBand = nextRole === 'middle' || nextRole === 'end';
+    if (role === 'end' || !nextInBand) {
+      const to = role === 'end' ? i + 0.5 : i + 1;
+      if (to > open) runs.push({ from: open, to });
+      open = null;
+    }
+  });
+  return runs;
+};

@@ -12,7 +12,7 @@ import type { ThemeTokens } from '../theme/tokens';
 import { buildCalendarStyles } from './calendarStyles';
 import DayCell, { type DayCellState } from './DayCell';
 import { fullDateLabel, weekdayName } from './localeNames';
-import { selectionOf, type CalendarSelection } from './selection';
+import { bandRuns, selectionOf, type CalendarSelection } from './selection';
 
 export interface DayGridProps {
   year: number;
@@ -46,6 +46,9 @@ export interface DayGridProps {
 }
 
 const SWIPE_DISTANCE = 50;
+
+/** A cell count as a share of the week's width. */
+const weekShare = (cells: number): `${number}%` => `${(cells / 7) * 100}%`;
 
 /** A mostly-horizontal drag takes over from taps. */
 export const isSwipeStart = (dx: number, dy: number): boolean =>
@@ -161,6 +164,25 @@ const DayGrid: React.FC<DayGridProps> = ({
       </View>
       {weeks.map((week, w) => (
         <View key={w} style={s.week}>
+          {/* One band per run, under the days: slices per day left seams
+              where the 1/7 cell widths split a pixel. A custom renderDay
+              draws its own band from rangeRole. */}
+          {renderDay
+            ? null
+            : bandRuns(week.map((cell) => cell?.rangeRole)).map((run) => (
+                <View
+                  key={`band-${run.from}`}
+                  pointerEvents="none"
+                  testID={
+                    testID ? `${testID}-band-${w}-${run.from}` : undefined
+                  }
+                  style={[
+                    s.fill,
+                    { start: weekShare(run.from), end: weekShare(7 - run.to) },
+                    styles?.rangeFill,
+                  ]}
+                />
+              ))}
           {week.map((cell, i) => {
             if (!cell) return <View key={i} style={s.cellWrap} />;
             const key = `${cell.date.month}-${cell.date.day}`;

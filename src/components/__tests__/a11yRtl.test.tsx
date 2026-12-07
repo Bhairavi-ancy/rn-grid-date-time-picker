@@ -10,7 +10,6 @@ import renderer, { act, type ReactTestRenderer } from 'react-test-renderer';
 import { createConstraints } from '../../core/constraints';
 import { ChevronLeftIcon } from '../../icons';
 import Calendar, { type CalendarProps } from '../calendar/Calendar';
-import { buildCalendarStyles } from '../calendar/calendarStyles';
 import DateTimePicker from '../DateTimePicker';
 import { MonthChips } from '../calendar/CalendarHeader';
 import { useReduceMotion } from '../hooks/useReduceMotion';
@@ -153,16 +152,23 @@ describe('right-to-left', () => {
     });
   });
 
-  it('the range band uses start / end, so it flips', () => {
-    const s = buildCalendarStyles(tokens);
-    expect(StyleSheet.flatten(s.fillStart)).toMatchObject({
-      start: '50%',
-      end: 0,
+  it('the range band is one view per week, placed with start / end, so it flips', () => {
+    const tree = mountCalendar();
+    // 20–23 Oct 2026 (Tue–Fri) sits in the 4th week: Tue's middle to Fri's middle.
+    const bands = tree.root.findAll(
+      (n) =>
+        typeof n.props.testID === 'string' &&
+        n.props.testID.startsWith('cal-band-') &&
+        typeof n.type !== 'string'
+    );
+    expect(bands.map((b) => b.props.testID)).toEqual(['cal-band-3-2.5']);
+    const style = StyleSheet.flatten(bands[0]!.props.style);
+    expect(style).toMatchObject({
+      start: `${(2.5 / 7) * 100}%`,
+      end: `${(1.5 / 7) * 100}%`,
     });
-    expect(StyleSheet.flatten(s.fillEnd)).toMatchObject({
-      start: 0,
-      end: '50%',
-    });
+    expect(style.left).toBeUndefined();
+    expect(style.right).toBeUndefined();
   });
 
   it('chevrons are 24 pt icons and point the other way in RTL', () => {

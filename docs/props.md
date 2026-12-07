@@ -28,7 +28,7 @@ Every prop, grouped. The [README](../README.md#common-props) lists the common on
 | `onOpen` / `onClose` | `() => void` | – | `onClose` fires whenever the sheet closes: Close, the backdrop, Android back, and after Confirm. |
 | `onBeforeOpen` | `() => void` | – | Just before opening, e.g. to close your own dropdowns. |
 | `showField` | `boolean` | `true` | Hide the on-screen field (for example with `visible`). |
-| `sheet` | `SheetOptions` | – | `height`, `maxHeight`, `keyboardMaxHeight`, `bottomInset`, `fixedHeader`, `fixedFooter`, `showField`, `fieldPlaceholder`, `fieldIcon`, `showNotAllowedError`, `scrollToTime`. See [Sheet layout](presentation.md#sheet-layout). |
+| `sheet` | `SheetOptions` | – | `height`, `maxHeight`, `keyboardMaxHeight`, `bottomInset`, `fixedHeader`, `fixedFooter`, `showField`, `fieldPlaceholder`, `hijriFieldPlaceholder`, `fieldIcon`, `showNotAllowedError`, `scrollToTime`. See [Sheet layout](presentation.md#sheet-layout). |
 | `renderSheet` | `(p: SheetRenderProps) => ReactNode` | built-in sheet | See [Presentation](presentation.md). |
 
 ## Value field
@@ -85,6 +85,7 @@ Every prop, grouped. The [README](../README.md#common-props) lists the common on
 | `calendarSystem` | `'gregory' \| 'dual' \| 'hijri'` | `'gregory'`. `'dual'` shows Gregorian and Hijri tabs. With `calendarSwitch`, the calendar shown first. See [Hijri](localization.md#hijri). |
 | `calendarSwitch` | `boolean \| CalendarSystem[]` | `false`. A Gregorian / Hijri / Dual switch above the calendar; a list picks which ones and their order, e.g. `['hijri', 'gregory']` |
 | `onCalendarSystemChange` | `(system: CalendarSystem) => void` | – |
+| `onShownCalendarChange` | `(system: 'gregory' \| 'hijri') => void` | –. The calendar on screen changed (a tab or switch tap, or an open on another tab); also called on mount. For text outside the picker that follows the tab |
 | `hijriLocale` | BCP-47 tag | `'ar-SA'`: the language a Hijri calendar is written in, whatever `locale` is (month and weekday names, the Hijri date in the field, screen-reader labels) |
 | `dualDefaultTab` | `'gregory' \| 'hijri'` | `'gregory'`: the tab a dual calendar opens on when it has no value. With a value it opens on the tab the value was saved with, which the picker remembers while mounted (a value from outside counts as saved with `dualDefaultTab`) |
 | `locale` | BCP-47 tag | the device locale |

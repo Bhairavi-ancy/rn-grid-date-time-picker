@@ -163,6 +163,23 @@ describe('dual calendar', () => {
     expect(showsHijri(tree)).toBe(true);
   });
 
+  it('sheet.hijriFieldPlaceholder shows while the Hijri tab does', () => {
+    const tree = mount({
+      calendarSystem: 'dual',
+      allowTyping: false,
+      sheet: {
+        fieldPlaceholder: 'Pick a day',
+        hijriFieldPlaceholder: 'اختر تاريخ',
+      },
+    });
+    expect(texts(tree)).toContain('Pick a day');
+    press(tree, 'dp-dual-tabs-hijri');
+    expect(texts(tree)).toContain('اختر تاريخ');
+    expect(texts(tree)).not.toContain('Pick a day');
+    press(tree, 'dp-dual-tabs-gregory');
+    expect(texts(tree)).toContain('Pick a day');
+  });
+
   it('dualDefaultTab picks the tab it opens on', () => {
     const tree = mount({ calendarSystem: 'dual', dualDefaultTab: 'hijri' });
     expect(checked(tree, 'dp-dual-tabs-hijri')).toEqual({ selected: true });

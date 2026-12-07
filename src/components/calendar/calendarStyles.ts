@@ -68,16 +68,14 @@ const create = (t: ThemeTokens) =>
       justifyContent: 'center',
       height: DAY_SIZE + 6,
     },
+    // The range band, one per run in a week. DayGrid sets start / end (not
+    // left / right), so the band flips in right-to-left layouts.
     fill: {
       position: 'absolute',
       top: 3,
       bottom: 3,
       backgroundColor: t.rangeFill,
     },
-    // start / end (not left / right) so the band flips in right-to-left layouts.
-    fillFull: { start: 0, end: 0 },
-    fillStart: { start: '50%', end: 0 },
-    fillEnd: { start: 0, end: '50%' },
     day: {
       width: DAY_SIZE,
       height: DAY_SIZE,

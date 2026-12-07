@@ -4,6 +4,29 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- `sheet.hijriFieldPlaceholder`: the placeholder of the field above the
+  calendar while the Hijri tab (or Hijri calendar) shows, e.g. an Arabic
+  "Select date" next to an English `fieldPlaceholder`. Default:
+  `fieldPlaceholder`.
+- `onShownCalendarChange(system)`: called when the calendar on screen changes
+  (a dual tab or switch tap, or an open on another tab), and on mount, so text
+  outside the picker can follow the tab before anything is picked.
+
+### Fixed
+
+- An `errorMessage` of several bulleted lines (`"• a\n• b"`) now draws one
+  row per message, the bullet beside the text, so a long message wraps under
+  its text instead of under the bullet.
+- No more thin white lines through the range band. Each day used to draw its
+  own slice of the band, and where two slices met partway through a pixel
+  (a day is 1/7 of the row's width) a lighter line showed, down a whole
+  column in a long range. The band is now one view per run in each week,
+  drawn under the days. The `rangeFill` style key now styles that whole
+  run instead of each day's slice. A custom `renderDay` still draws its own
+  band from `rangeRole`.
+
 ## [1.5.2] - 2026-11-22
 
 ### Added

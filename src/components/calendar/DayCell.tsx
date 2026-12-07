@@ -36,7 +36,7 @@ interface Props extends DayCellState {
 
 /**
  * One day: today ring (faded when today is disabled), selected fill,
- * range band, greyed (not pressable) when disabled, holiday colour. Only
+ * greyed (not pressable) when disabled, holiday colour. Only
  * primitive-ish props change between renders, so memo keeps typing and taps
  * from redrawing all 42 cells.
  */
@@ -65,14 +65,6 @@ const DayCell: React.FC<Props> = ({
       rangeRole === 'single' ||
       rangeRole === 'start' ||
       rangeRole === 'end');
-  const fill =
-    rangeRole === 'middle'
-      ? s.fillFull
-      : rangeRole === 'start'
-        ? s.fillStart
-        : rangeRole === 'end'
-          ? s.fillEnd
-          : null;
   // The today ring. On a greyed today it's faded, in the day's shape.
   const ring = isToday && !filled;
   const fadedRing = ring && isDisabled;
@@ -82,7 +74,6 @@ const DayCell: React.FC<Props> = ({
 
   return (
     <View style={s.cellWrap}>
-      {fill ? <View style={[s.fill, fill, styles?.rangeFill]} /> : null}
       <Pressable
         testID={testID}
         accessibilityRole="button"
