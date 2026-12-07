@@ -133,6 +133,8 @@ export interface SheetOptions {
   showField?: boolean;
   /** Placeholder of that field when it shows text. Default: from `dateFormat`, e.g. 'DD/MM/YYYY'. */
   fieldPlaceholder?: string;
+  /** Placeholder of that field while the Hijri tab or calendar shows. Default: `fieldPlaceholder`. */
+  hijriFieldPlaceholder?: string;
   /** The calendar icon at the end of that field, as on the on-screen field. Default false. */
   fieldIcon?: boolean;
   /**
@@ -414,6 +416,12 @@ export interface DateTimePickerProps {
   calendarSwitch?: boolean | CalendarSystem[];
   /** The user picked another calendar in the switch. */
   onCalendarSystemChange?: (system: CalendarSystem) => void;
+  /**
+   * The calendar on screen changed: a tab or switch tap, or an open that starts
+   * on another tab. Also called once on mount. Useful for text outside the
+   * picker, e.g. a parent's Apply button in Arabic while Hijri shows.
+   */
+  onShownCalendarChange?: (system: 'gregory' | 'hijri') => void;
   /**
    * The language a Hijri calendar is written in, whatever `locale` is: its
    * month and weekday names, the Hijri date in the field, and what screen

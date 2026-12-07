@@ -1,5 +1,12 @@
 import React, { useEffect } from 'react';
-import { AccessibilityInfo, Platform, Text, View } from 'react-native';
+import {
+  AccessibilityInfo,
+  Platform,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import type { StyleProp, TextStyle } from 'react-native';
 import type { PickerStyles } from '../theme/styleKeys';
 import type { ThemeTokens } from '../theme/tokens';
 import { buildFieldStyles } from './fieldStyles';
@@ -13,6 +20,15 @@ interface Props {
   styles?: PickerStyles;
   testID?: string;
 }
+
+const BULLET = '• ';
+/** "• a\n• b": one message per line, each starting with a bullet. */
+const bulletLines = (text: string): string[] | null => {
+  const lines = text.split('\n');
+  return lines.length > 1 && lines.every((l) => l.startsWith(BULLET))
+    ? lines
+    : null;
+};
 
 /**
  * Helper text, instruction and the error, below the field. The error is
@@ -33,6 +49,41 @@ const FieldMessages: React.FC<Props> = ({
       AccessibilityInfo.announceForAccessibility(error);
   }, [error]);
   if (!error && !helperText && !instruction) return null;
+  const errorStyle = [s.message, s.error, styles?.errorText];
+  const a11y = {
+    testID: testID ? `${testID}-error` : undefined,
+    accessibilityLiveRegion: 'polite' as const,
+    accessibilityRole: 'alert' as const,
+  };
+  // Several bulleted messages: one row each, the bullet beside the text, so a
+  // wrapped line starts under the text, not under the bullet.
+  const renderError = () => {
+    const lines = bulletLines(error ?? '');
+    if (!lines)
+      return (
+        <Text {...a11y} style={errorStyle}>
+          {error}
+        </Text>
+      );
+    const { margin, marginTop, marginBottom, marginVertical, ...text } =
+      StyleSheet.flatten(errorStyle as StyleProp<TextStyle>) ?? {};
+    return (
+      <View
+        {...a11y}
+        accessibilityLabel={error}
+        style={{ margin, marginTop, marginBottom, marginVertical }}
+      >
+        {lines.map((line, i) => (
+          <View key={`${i}-${line}`} style={local.row}>
+            <Text style={text}>{BULLET}</Text>
+            <Text style={[text, local.message]}>
+              {line.slice(BULLET.length)}
+            </Text>
+          </View>
+        ))}
+      </View>
+    );
+  };
   return (
     <View>
       {helperText ? (
@@ -45,18 +96,14 @@ const FieldMessages: React.FC<Props> = ({
           {instruction}
         </Text>
       ) : null}
-      {error ? (
-        <Text
-          testID={testID ? `${testID}-error` : undefined}
-          accessibilityLiveRegion="polite"
-          accessibilityRole="alert"
-          style={[s.message, s.error, styles?.errorText]}
-        >
-          {error}
-        </Text>
-      ) : null}
+      {error ? renderError() : null}
     </View>
   );
 };
+
+const local = StyleSheet.create({
+  row: { flexDirection: 'row' },
+  message: { flex: 1 },
+});
 
 export default FieldMessages;

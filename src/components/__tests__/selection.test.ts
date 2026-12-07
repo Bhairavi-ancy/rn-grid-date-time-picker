@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { firstSelectedDay, selectionOf } from '../calendar/selection';
+import { bandRuns, firstSelectedDay, selectionOf } from '../calendar/selection';
 
 const d = (day: number, month = 10) => {
   return { year: 2026, month, day };
@@ -45,5 +45,35 @@ describe('calendar selection', () => {
     expect(selectionOf(joined, d(2)).role).toBe('end');
     expect(selectionOf(joined, d(5)).role).toBeNull();
     expect(selectionOf(joined, d(3)).selected).toBe(false);
+  });
+
+  it('band runs: one per stretch, starts and ends at the middle of their day', () => {
+    // Start mid-week, runs to the week's edge.
+    expect(
+      bandRuns([null, null, 'start', 'middle', 'middle', 'middle', 'middle'])
+    ).toEqual([{ from: 2.5, to: 7 }]);
+    // Whole week in the middle of a range.
+    expect(bandRuns(Array(7).fill('middle'))).toEqual([{ from: 0, to: 7 }]);
+    // Ends mid-week.
+    expect(bandRuns(['middle', 'end', null, null, null, null, null])).toEqual([
+      { from: 0, to: 1.5 },
+    ]);
+    // An end on the week's first day, a start on its last: half cells.
+    expect(bandRuns(['end', null, null, null, null, null, 'start'])).toEqual([
+      { from: 0, to: 0.5 },
+      { from: 6.5, to: 7 },
+    ]);
+    // Joined multiple days: two stretches in one week.
+    expect(
+      bandRuns(['start', 'end', null, 'start', 'middle', 'end', null])
+    ).toEqual([
+      { from: 0.5, to: 1.5 },
+      { from: 3.5, to: 5.5 },
+    ]);
+    // Hidden outside days (undefined) cut the band; single days have none.
+    expect(
+      bandRuns([undefined, undefined, 'middle', 'end', 'single', null, null])
+    ).toEqual([{ from: 2, to: 3.5 }]);
+    expect(bandRuns(Array(7).fill(null))).toEqual([]);
   });
 });

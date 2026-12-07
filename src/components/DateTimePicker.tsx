@@ -182,6 +182,7 @@ const DateTimePicker: React.FC<DateTimePickerProps> = (props) => {
     calendarSystem,
     calendarSwitch,
     onCalendarSystemChange,
+    onShownCalendarChange,
     dualDefaultTab = 'gregory',
     fieldCalendar = 'picked',
     hijriLocale = 'ar-SA',
@@ -283,6 +284,9 @@ const DateTimePicker: React.FC<DateTimePickerProps> = (props) => {
   const [dualTab, setDualTab] = useState(dualDefaultTab);
   /** The calendar on screen. */
   const shownSystem = system === 'dual' ? dualTab : system;
+  const reportShown = useRef(onShownCalendarChange);
+  reportShown.current = onShownCalendarChange;
+  useEffect(() => reportShown.current?.(shownSystem), [shownSystem]);
   // A value from outside counts as picked in the calendar the props open on,
   // not the one the user has since chosen in the switch.
   const propSystem =
@@ -1304,6 +1308,9 @@ const DateTimePicker: React.FC<DateTimePickerProps> = (props) => {
   // The texts inside the picker, its error messages too, follow the tab on
   // screen; the on-screen field's keep `strings`.
   const shownStrings = stringsFor(shownSystem);
+  const sheetPlaceholder =
+    (shownSystem === 'hijri' && sheetOptions?.hijriFieldPlaceholder) ||
+    sheetOptions?.fieldPlaceholder;
 
   // What the on-screen field shows: the saved value, never the draft.
   const savedSingle = saved.mode === 'single' ? saved.slot.value : null;
@@ -1509,7 +1516,7 @@ const DateTimePicker: React.FC<DateTimePickerProps> = (props) => {
         value={sheetValue}
         displayText={precision !== 'day' ? periodText(sheetValue) : undefined}
         dateText={draftDateText}
-        placeholder={sheetOptions?.fieldPlaceholder ?? periodPlaceholder}
+        placeholder={sheetPlaceholder ?? periodPlaceholder}
         allowTyping={allowTyping && precision === 'day'}
         onTyped={onSheetTyped}
         onFocusChange={(f) => reportFocus('value', f)}
@@ -1530,7 +1537,7 @@ const DateTimePicker: React.FC<DateTimePickerProps> = (props) => {
         showIcon={sheetOptions?.fieldIcon}
         from={d.from.value}
         to={d.to.value}
-        placeholder={sheetOptions?.fieldPlaceholder}
+        placeholder={sheetPlaceholder}
         activeEnd={activeEnd}
         onActivate={activateEnd}
         allowTyping={allowTyping}
@@ -1555,7 +1562,7 @@ const DateTimePicker: React.FC<DateTimePickerProps> = (props) => {
           draftDateText,
           shownStrings
         )}
-        placeholder={sheetOptions?.fieldPlaceholder}
+        placeholder={sheetPlaceholder}
         allowClear={allowClear}
         onClear={clearInSheet}
         errorMessage={isInline ? errorMessage : undefined}
